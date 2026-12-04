@@ -8,7 +8,12 @@ import { HttpLoggerInterceptor } from './presentation/interceptors/http-logger.i
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
-  app.enableCors({ origin: ['http://localhost:5173'] });
+
+  const origins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
+    .split(',')
+    .map((s) => s.trim());
+  app.enableCors({ origin: origins });
+
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
   app.useGlobalFilters(new DomainErrorFilter());
   app.useGlobalInterceptors(new HttpLoggerInterceptor());
@@ -20,17 +25,17 @@ async function bootstrap() {
       '4 módulos × 3 escenarios (NORMAL, ESTRES, MAL_CONDICIONADO). Datos sintéticos.',
     )
     .setVersion('1.0')
-    .addServer('http://localhost:3001')
+    .addServer(process.env.PUBLIC_URL ?? 'http://localhost:3001')
     .addTag('Módulos', 'Parámetros por defecto y ejecución de simulaciones')
     .addTag('Historial', 'Buscar, abrir, relanzar y eliminar simulaciones guardadas')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document, {
-    jsonDocumentUrl: 'docs/openapi.json',   // contrato OpenAPI descargable
+    jsonDocumentUrl: 'docs/openapi.json',
     yamlDocumentUrl: 'docs/openapi.yaml',
   });
 
-  await app.listen(process.env.PORT ?? 3001);
+  await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 }
 bootstrap();
