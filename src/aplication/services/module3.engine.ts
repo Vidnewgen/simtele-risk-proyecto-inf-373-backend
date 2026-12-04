@@ -44,7 +44,8 @@ export class Module3Engine implements ModuleEngine {
       const iteraciones: IterationRow[] = r.t.map((t, i) => ({
         numero: i, aproximacion: { t, x: r.y[i][0], v: r.y[i][1] }, residual: null, errorAbs: absErr(r.y[i][0], refX(i)), errorRel: relErr(r.y[i][0], refX(i)),
       }));
-      const maxAmp = Math.max(...xs[order].map(Math.abs)), maxRef = Math.max(...refFine.map(Math.abs));
+      const maxAmp = Math.max(...xs[order].map(Math.abs));
+      const maxRef = refFine.reduce((mx, v) => Math.max(mx, Math.abs(v)), 0);
       methods.push({
         metodo: order === 2 ? 'RK2 (punto medio)' : 'RK4', familia: 'EDO', tolerancia: null, paso: h, maxIter: N, convergio: true, tiempoMs: ms, iteraciones,
         resumen: { referencia: maxRef, valor: { amplitudMax: maxAmp }, metricaError: { errMaxX: Math.max(...iteraciones.map(i => i.errorAbs ?? 0)), errAmpMax: absErr(maxAmp, maxRef) }, interpretacion: order === 2 ? 'O(h²): disipación/dispersión numérica visible con h grande.' : 'O(h⁴): preserva amplitud y fase.' },

@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { DomainErrorFilter } from './presentation/filters/domain-error.filters';
+import { HttpLoggerInterceptor } from './presentation/interceptors/http-logger.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,6 +11,7 @@ async function bootstrap() {
   app.enableCors({ origin: ['http://localhost:5173'] });
   app.useGlobalPipes(new ValidationPipe({ transform: true }));
   app.useGlobalFilters(new DomainErrorFilter());
+  app.useGlobalInterceptors(new HttpLoggerInterceptor());
 
   const config = new DocumentBuilder()
     .setTitle('SIMTELE-RISK API')
